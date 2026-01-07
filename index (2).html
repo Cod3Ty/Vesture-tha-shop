@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vesture — Modern Essential Wear</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body { margin:0; font-family:Arial, sans-serif; background:#f5f5f5; }
+header { background:#000; color:#fff; padding:20px; text-align:center; }
+nav { display:flex; justify-content:space-between; padding:10px 20px; background:#111; color:#fff; }
+nav button { background:#fff; border:none; padding:6px 12px; cursor:pointer; }
+
+section { max-width:1200px; margin:auto; padding:30px; }
+.products { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; }
+
+.card {
+  background:#fff;
+  padding:20px;
+  border-radius:8px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+.card img { width:100%; border-radius:6px; }
+.buy {
+  margin-top:10px;
+  display:block;
+  background:#000;
+  color:#fff;
+  padding:10px;
+  text-align:center;
+  text-decoration:none;
+  border-radius:4px;
+}
+.buy.disabled { background:#888; pointer-events:none; }
+
+#cart, #account {
+  display:none;
+  background:#fff;
+  padding:20px;
+  border-radius:6px;
+}
+
+footer { text-align:center; padding:20px; font-size:13px; color:#666; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>VESTURE</h1>
+  <p>Clean. Modern. Timeless.</p>
+</header>
+
+<nav>
+  <div>🛍️ Vesture</div>
+  <div>
+    <button onclick="toggleAccount()">Account</button>
+    <button onclick="toggleCart()">Cart (<span id="cartCount">0</span>)</button>
+  </div>
+</nav>
+
+<section id="account">
+  <h2>Account</h2>
+  <input id="username" placeholder="Enter name" />
+  <button onclick="saveAccount()">Save</button>
+  <p id="accountStatus"></p>
+</section>
+
+<section id="cart">
+  <h2>Your Cart</h2>
+  <ul id="cartItems"></ul>
+  <button onclick="checkout()">Proceed to Checkout</button>
+</section>
+
+<section>
+<h2>Featured Pieces</h2>
+
+<div class="products" id="productGrid"></div>
+</section>
+
+<footer>© 2026 Vesture</footer>
+
+<script>
+const products = [
+  { id:1, name:"Core Hoodie", price:49, stock:5, img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab" },
+  { id:2, name:"Minimal Tee", price:29, stock:0, img:"https://images.unsplash.com/photo-1523381210434-271e8be1f52b" },
+  { id:3, name:"Relax Joggers", price:39, stock:3, img:"https://images.unsplash.com/photo-1585386959984-a4155224a1ad" },
+  { id:4, name:"Street Cap", price:25, stock:7, img:"https://images.unsplash.com/photo-1585386959984-a4155224a1ad" }
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function renderProducts() {
+  const grid = document.getElementById("productGrid");
+  grid.innerHTML = "";
+
+  products.forEach(p => {
+    const out = p.stock <= 0;
+    grid.innerHTML += `
+      <div class="card">
+        <img src="${p.img}">
+        <h3>${p.name}</h3>
+        <p>$${p.price}</p>
+        <p>${out ? "❌ Out of Stock" : "In Stock: " + p.stock}</p>
+        <a class="buy ${out ? "disabled":""}" onclick="addToCart(${p.id})">
+          ${out ? "Unavailable" : "Add to Cart"}
+        </a>
+      </div>
+    `;
+  });
+}
+
+function addToCart(id) {
+  const p = products.find(x => x.id === id);
+  if (!p || p.stock <= 0) return;
+  p.stock--;
+  cart.push(p);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCart();
+  renderProducts();
+}
+
+function updateCart() {
+  document.getElementById("cartCount").innerText = cart.length;
+  const list = document.getElementById("cartItems");
+  list.innerHTML = cart.map(i => `<li>${i.name} - $${i.price}</li>`).join("");
+}
+
+function toggleCart() {
+  document.getElementById("cart").style.display =
+    document.getElementById("cart").style.display === "block" ? "none" : "block";
+}
+
+function toggleAccount() {
+  document.getElementById("account").style.display =
+    document.getElementById("account").style.display === "block" ? "none" : "block";
+}
+
+function saveAccount() {
+  const name = document.getElementById("username").value;
+  localStorage.setItem("vestureUser", name);
+  document.getElementById("accountStatus").innerText = "Saved as " + name;
+}
+
+function checkout() {
+  // Stripe test checkout link example
+  window.location.href = "https://buy.stripe.com/test_28o8yO6fZ7Pp6cM6oo";
+}
+
+renderProducts();
+updateCart();
+</script>
+
+</body>
+</html>
+
+vesture/
+├── frontend/
+│   ├── pages/
+│   │   ├── index.js
+│   │   ├── product/[id].js
+│   │   ├── cart.js
+│   │   ├── checkout.js
+│   │   ├── login.js
+│   │   └── register.js
+│   └── components/
+│
+├── backend/
+│   ├── server.js
+│   ├── routes/
+│   │   ├── auth.js
+│   │   ├── products.js
+│   │   └── checkout.js
+│   ├── models/
+│   └── middleware/
+│
+└── database/
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+
+dotenv.config();
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+app.use("/api/auth", require("./routes/auth"));
+app.use("/api/products", require("./routes/products"));
+app.use("/api/checkout", require("./routes/checkout"));
+{
+  id,
+  name,
+  price,
+  image,
+  stock
+}
+if (product.stock <= 0) {
+  return res.status(400).json({ error: "Out of stock" });
+}
+  npm install stripe
+import Stripe from "stripe";
+const stripe = new Stripe(process.env.STRIPE_SECRET);
+
+router.post("/", async (req, res) => {
+  const session = await stripe.checkout.sessions.create({
+    payment_method_types: ["card", "cashapp"],
+    mode: "payment",
+    line_items: req.body.items,
+    success_url: "https://vesture.com/success",
+    cancel_url: "https://vesture.com/cart"
+  });
+
+  res.json({ url: session.url });
+});
+
+
+
+
+
+app.listen(4000, () => console.log("Vesture backend running"));
